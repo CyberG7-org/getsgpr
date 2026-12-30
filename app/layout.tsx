@@ -8,6 +8,7 @@ import { ActionBar } from "@/components/layout/ActionBar";
 import { ChatLauncher } from "@/components/widgets/ChatLauncher";
 import { Reveal } from "@/components/ui/Reveal";
 import { ReviewedDateHydrator } from "@/components/ui/ReviewedDateHydrator";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-SG" className={`${bricolage.variable} ${workSans.variable}`}>
       <body>
+        <GoogleAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org", "@type": "LocalBusiness", name: SITE.name, legalName: SITE.legalName,
           identifier: SITE.uen, url: SITE.url, telephone: SITE.phoneDisplay,

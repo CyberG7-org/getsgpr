@@ -4,6 +4,7 @@ import Link from "next/link";
 import { READINESS_QUESTIONS, assess, type ReadinessResult } from "@/lib/readiness";
 import { CITIZENSHIP_QUESTIONS, assessCitizenship, type CitizenshipReadinessResult } from "@/lib/citizenship-readiness";
 import { createSubmissionId, postBookingIntent, postLead, EMAIL_RE } from "@/lib/lead";
+import { trackEvent } from "@/lib/analytics";
 import { PACKAGES } from "@/content/packages";
 import { ReadinessButton } from "@/components/ui/ReadinessButton";
 import { CITIZENSHIP_RECOMMENDATION, helpStatement, presentationAreas } from "@/lib/readiness-presentation";
@@ -65,6 +66,14 @@ export function ReadinessForm({ mode = "pr" }: { mode?: Mode }) {
       answers: finalAnswers,
       consent: true,
     });
+    trackEvent("qualify_lead", {
+      lead_source: mode === "citizenship" ? "citizenship_readiness" : "pr_readiness",
+      recommended_package: packageName,
+    });
+    trackEvent("generate_lead", {
+      method: mode === "citizenship" ? "citizenship_readiness" : "pr_readiness",
+      recommended_package: packageName,
+    });
     requestAnimationFrame(() => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
@@ -79,6 +88,10 @@ export function ReadinessForm({ mode = "pr" }: { mode?: Mode }) {
     const { visibleStrong, visibleWeak } = presentationAreas(result.strong, result.weak, result.actions, recommendation.name);
     const bookingHref = submissionId ? `/book-a-call?rid=${encodeURIComponent(submissionId)}` : "/book-a-call";
     const trackBooking = () => {
+      trackEvent("book_call_intent", {
+        lead_source: mode === "citizenship" ? "citizenship_readiness" : "pr_readiness",
+        recommended_package: recommendation.name,
+      });
       if (submissionId) void postBookingIntent(submissionId, email.trim(), recommendation.name);
     };
     return (

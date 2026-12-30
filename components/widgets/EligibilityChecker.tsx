@@ -4,6 +4,7 @@ import Link from "next/link";
 import { QUESTIONS, nextChecker, verdict } from "@/lib/checker";
 import { READINESS_QUESTIONS } from "@/lib/readiness";
 import { CITIZENSHIP_QUESTIONS } from "@/lib/citizenship-readiness";
+import { trackEvent } from "@/lib/analytics";
 
 const DETAILED_RESULT = ["Strong areas", "Areas to strengthen", "How we can help", "Recommended package"];
 
@@ -12,7 +13,16 @@ export function EligibilityChecker() {
   const step = answers.length;
 
   const total = QUESTIONS.length;
-  const onOption = (i: number) => setAnswers((prev) => [...prev, i]);
+  const onOption = (i: number) =>
+    setAnswers((prev) => {
+      const next = [...prev, i];
+      if (next.length === total) {
+        trackEvent("eligibility_snapshot_complete", {
+          verdict: verdict(next).v,
+        });
+      }
+      return next;
+    });
   const onBack = () => setAnswers((prev) => prev.slice(0, -1));
   const onReset = () => setAnswers([]);
 
